@@ -10,7 +10,7 @@
 ## 파일
 
 - `lottie/` — Lottie JSON
-  - 스크롤 전 접힘: 케이스별 헤드라인 텍스트 물결(`…-text-wave.json`), 뱃지 회전(`…-badge-spin-3d-lite.json`)
+  - 스크롤 전 접힘: 케이스별 헤드라인 텍스트 물결(`…-text-wave.json`), 뱃지 회전(`…-badge-spin-3d-lite.json`), 배너 전체(`…-banner-motion-lite.json`)
   - 펼침(스크롤 전·스크롤 공통): 타이틀 텍스트 물결(`expanded-title-text-wave.json`), 케이스별 배너 전체(`expanded-…-banner-motion-lite.json`). 뱃지 회전은 접힘과 같은 파일
   - 스크롤 접힘: 케이스별 배너 전체(`…-scroll-banner.json`). 실속보장은 문구가 바뀌지 않는 정지 파일
 - `gif/` — 케이스별 GIF
