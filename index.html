@@ -495,7 +495,7 @@ code{font-family:var(--mono);font-size:0.9em}
     <li><strong>스크롤 전 · 접힘.</strong> 배너(375×68)가 ‘지하 주차장’ 아래 목록 흐름 안에 있습니다. 뱃지 회전과 헤드라인 텍스트 물결이 반복됩니다.</li>
     <li><strong>스크롤 전 · 펼침.</strong> 접힌 배너를 누르면 그 자리에서 펼쳐지고(375×155, 완전면책 375×171) 목록이 그만큼 아래로 밀립니다. 다시 누르면 접힙니다.</li>
     <li><strong>스크롤 · 접힘.</strong> 목록을 올리면 장소·시간 영역(151px)이 지나가고 ‘지하 주차장’ 헤더(52px)가 시트 상단에 붙습니다. 접힌 배너가 헤더 밑으로 들어가면 헤더 아래에 스크롤 배너(375×37)가 붙어 나오고, 헤드라인 교체 모션이 반복됩니다.</li>
-    <li><strong>스크롤 · 펼침.</strong> 스크롤 배너를 누르면 펼침 배너가 목록 위를 덮으며 열립니다. 목록은 밀리지 않고, 헤더와 배너 묶음 아래에 그림자가 깔립니다(Figma 16093:119602).</li>
+    <li><strong>스크롤 · 펼침.</strong> 스크롤 배너를 누르면 펼침 배너가 목록 위를 덮으며 열립니다. 목록은 밀리지 않고, 헤더와 배너 묶음 아래에 그림자가 깔립니다(Figma 16093:119602). 펼친 채로 목록을 다시 스크롤하거나 배너를 누르면 닫힙니다.</li>
     <li><strong>배너가 바뀌는 시점.</strong> 접힌 배너의 남은 높이가 스크롤 배너 높이(37px)와 같아지는 순간(스크롤 184px)에 바꿉니다. 이 시점과 0.15초 페이드는 시안에 없어 임의로 정한 값입니다.</li>
     <li><strong>펼침·접힘 전환.</strong> 높이가 0.2초 동안 바뀌는 단순 전환입니다. 전환 모션 시안은 없어 임의로 넣었고, Lottie 파일에는 들어 있지 않습니다.</li>
     <li><strong>상태 버튼.</strong> 네 상태로 바로 옮겨 가고, 목업을 직접 스크롤하거나 배너를 누르면 버튼도 따라 바뀝니다.</li>
@@ -722,6 +722,8 @@ td code{color:var(--ink);white-space:nowrap}
   var first = q.state === 'expanded' ? 'pre-expanded' : (STATES[q.state] ? q.state : 'pre-collapsed');
   // 목업의 실제 상태: 스크롤 배너가 나와 있는지, 흐름 안 배너·스크롤 배너가 각각 펼쳐져 있는지
   var scrolled = false, inflowOpen = false, stickyOpen = false;
+  var openedAt = 0;           // 스크롤 배너를 펼친 순간의 스크롤 위치
+  var CLOSE_AFTER = 2;        // 펼친 뒤 이만큼(px) 넘게 스크롤하면 닫는다
 
   function parse(id) { return JSON.parse(document.getElementById(id).textContent); }
   function say(text) { statusEl.textContent = text; }
@@ -819,19 +821,22 @@ td code{color:var(--ink);white-space:nowrap}
       stickyOpen = id === 'scroll-expanded';
       render();
       sc.scrollTop = scrolled ? swapAt() : 0;
+      openedAt = sc.scrollTop;
     });
   }
   function onScroll() {
     var s = sc.scrollTop >= swapAt();
-    if (s !== scrolled) {
+    // 스크롤 배너가 펼쳐진 채로 다시 스크롤하면 닫는다
+    var moved = stickyOpen && Math.abs(sc.scrollTop - openedAt) > CLOSE_AFTER;
+    if (s !== scrolled || moved) {
       scrolled = s;
-      if (!s) stickyOpen = false;
+      if (!s || moved) stickyOpen = false;
       render();
       say(describe());
     } else sync(false);
   }
   function toggle(which) {
-    if (which === 'inflow') inflowOpen = !inflowOpen; else stickyOpen = !stickyOpen;
+    if (which === 'inflow') inflowOpen = !inflowOpen; else { stickyOpen = !stickyOpen; openedAt = sc.scrollTop; }
     render();
     // 흐름 안 배너의 높이가 바뀌면 교체 시점도 바뀌므로 다시 본다
     onScroll();
